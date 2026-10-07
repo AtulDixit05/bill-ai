@@ -76,8 +76,7 @@ class ProductRepository:
         for key, value in update_data.items():
             setattr(product, key, value)
 
-        self.db.commit()
-        self.db.refresh(product)
+        self.db.flush()
 
         return product
 
@@ -92,7 +91,7 @@ class ProductRepository:
             return False
 
         self.db.delete(product)
-        self.db.commit()
+        self.db.flush()
 
         return True
 

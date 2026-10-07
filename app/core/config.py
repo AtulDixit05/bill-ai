@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     HOST: str = "127.0.0.1"
     PORT: int = 8000
 
-    DATABASE_URL:str= "sqlite:///./bill_ai.db"
+    DATABASE_URL: str= "sqlite:///./bill_ai.db"
 
     LOG_LEVEL: str = "INFO"
 

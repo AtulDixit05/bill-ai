@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -13,11 +15,15 @@ router = APIRouter(
 @router.get("/search")
 def search_product(
     product_name: str,
+    quantity: Decimal,
+    unit_price: Decimal,
     db: Session = Depends(get_db),
 ):
 
     service = ProductMatchingService(db)
 
     return service.match_product(
-        product_name
+        extracted_product_name=product_name,
+        quantity=quantity,
+        unit_price=unit_price,
     )

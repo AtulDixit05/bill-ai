@@ -18,6 +18,19 @@ class ShopSettingsCreate(BaseModel):
     upi_id: str
 
 
+class ShopSettingsUpdate(BaseModel):
+    shop_name: str | None = None
+    owner_name: str | None = None
+    address: str | None = None
+    phone: str | None = None
+    email: EmailStr | None = None
+    gst_number: str | None = None
+    bank_name: str | None = None
+    account_number: str | None = None
+    ifsc_code: str | None = None
+    upi_id: str | None = None
+
+
 class ShopSettingsResponse(ShopSettingsCreate):
     id: int
 

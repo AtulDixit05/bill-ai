@@ -1,10 +1,9 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.bill import Bill
-from app.schemas.bill import BillCreate, BillUpdate
 from app.models.bill_item import BillItem
+from app.schemas.bill import BillCreate, BillUpdate
 
 
 class BillRepository:
@@ -30,48 +29,57 @@ class BillRepository:
         bill_id: int,
     ) -> Bill | None:
 
-        return (
-            self.db.query(Bill)
-            .filter(Bill.id == bill_id)
-            .first()
+        query = (
+            select(Bill)
+            .where(Bill.id == bill_id)
         )
 
+        result = self.db.execute(query)
+
+        return result.scalar_one_or_none()
+
     def get_bill_details(
-            self,
-            bill_id: int,
-        ) -> Bill | None:
+        self,
+        bill_id: int,
+    ) -> Bill | None:
 
-            query = (
-                select(Bill)
-                .options(
-                    joinedload(Bill.customer),
-                    joinedload(Bill.vehicle),
-                    joinedload(Bill.bill_items)
-                    .joinedload(BillItem.product),
-                )
-                .where(Bill.id == bill_id)
+        query = (
+            select(Bill)
+            .options(
+                joinedload(Bill.customer),
+                joinedload(Bill.vehicle),
+                joinedload(Bill.bill_items).joinedload(BillItem.product),
             )
+            .where(Bill.id == bill_id)
+        )
 
-            result = self.db.execute(query)
+        result = self.db.execute(query)
 
-            return result.unique().scalar_one_or_none()
+        return result.unique().scalar_one_or_none()
 
     def get_by_bill_number(
         self,
         bill_number: str,
     ) -> Bill | None:
 
-        return (
-            self.db.query(Bill)
-            .filter(Bill.bill_number == bill_number)
-            .first()
+        query = (
+            select(Bill)
+            .where(Bill.bill_number == bill_number)
         )
+
+        result = self.db.execute(query)
+
+        return result.scalar_one_or_none()
 
     def get_all(
         self,
     ) -> list[Bill]:
 
-        return self.db.query(Bill).all()
+        query = select(Bill)
+
+        result = self.db.execute(query)
+
+        return result.scalars().all()
 
     def update(
         self,
@@ -95,8 +103,7 @@ class BillRepository:
                 value,
             )
 
-        self.db.commit()
-        self.db.refresh(db_bill)
+        self.db.flush()
 
         return db_bill
 
@@ -111,7 +118,7 @@ class BillRepository:
             return False
 
         self.db.delete(db_bill)
-        self.db.commit()
+        self.db.flush()
 
         return True
 
@@ -119,8 +126,11 @@ class BillRepository:
         self,
     ) -> Bill | None:
 
-        return (
-            self.db.query(Bill)
+        query = (
+            select(Bill)
             .order_by(Bill.id.desc())
-            .first()
         )
+
+        result = self.db.execute(query)
+
+        return result.scalars().first()

@@ -38,7 +38,6 @@ class Customer(BaseModel):
     )
 
     vehicles: Mapped[list["Vehicle"]] = relationship(
-        "Vehicle",
         back_populates="customer",
         cascade="all, delete-orphan",
     )

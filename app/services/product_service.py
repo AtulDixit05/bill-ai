@@ -13,6 +13,7 @@ from app.models.product import Product
 class ProductService:
 
     def __init__(self, db: Session):
+        self.db = db
         self.repository = ProductRepository(db)
 
     def create_product(
@@ -20,7 +21,14 @@ class ProductService:
         product_data: ProductCreate,
     ) -> Product:
 
-        return self.repository.create_product(product_data)
+        try:
+            product = self.repository.create_product(product_data)
+            self.db.commit()
+            self.db.refresh(product)
+            return product
+        except Exception:
+            self.db.rollback()
+            raise
 
     def get_all_products(
         self,
@@ -48,14 +56,34 @@ class ProductService:
         product_data: ProductUpdate,
     ) -> Optional[Product]:
 
-        return self.repository.update_product(
-            product_id,
-            product_data,
-        )
+        try:
+            product = self.repository.update_product(
+                product_id,
+                product_data,
+            )
+
+            if product is None:
+                return None
+
+            self.db.commit()
+            self.db.refresh(product)
+            return product
+        except Exception:
+            self.db.rollback()
+            raise
 
     def delete_product(
         self,
         product_id: int,
     ) -> bool:
 
-        return self.repository.delete_product(product_id)
+        try:
+            deleted = self.repository.delete_product(product_id)
+
+            if deleted:
+                self.db.commit()
+
+            return deleted
+        except Exception:
+            self.db.rollback()
+            raise

@@ -1,7 +1,10 @@
 from sqlalchemy.orm import Session
 
 from app.models.shop_settings import ShopSettings
-from app.schemas.shop_settings import ShopSettingsCreate
+from app.schemas.shop_settings import (
+    ShopSettingsCreate,
+    ShopSettingsUpdate,
+)
 
 
 class ShopSettingsRepository:
@@ -19,7 +22,7 @@ class ShopSettingsRepository:
         )
 
         self.db.add(shop)
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(shop)
 
         return shop
@@ -30,13 +33,18 @@ class ShopSettingsRepository:
     def update_shop_settings(
         self,
         shop: ShopSettings,
-        shop_data: ShopSettingsCreate,
+        shop_data: ShopSettingsUpdate,
     ) -> ShopSettings:
 
-        for key, value in shop_data.model_dump().items():
+        update_data = shop_data.model_dump(
+            exclude_unset=True,
+            exclude_none=True,
+        )
+
+        for key, value in update_data.items():
             setattr(shop, key, value)
 
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(shop)
 
         return shop

@@ -41,14 +41,6 @@ class BillUpdate(BaseModel):
     bill_image_path: str | None = None
     pdf_path: str | None = None
 
-    subtotal: Decimal | None = None
-    
-    cgst: Decimal | None = None
-    sgst: Decimal | None = None
-    igst: Decimal | None = None
-
-    total_amount: Decimal | None = None
-
     hsn_code: str | None = None
     remarks: str | None = None
 

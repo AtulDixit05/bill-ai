@@ -33,9 +33,14 @@ class OCRMemoryRepository:
         ocr_text: str,
     ) -> OCRMemory | None:
 
-        query = select(OCRMemory).where(
-            func.lower(func.trim(OCRMemory.ocr_text))
-            == ocr_text.strip().lower()
+        query = (
+            select(OCRMemory)
+            .where(
+                func.lower(
+                    func.trim(OCRMemory.ocr_text)
+                )
+                == ocr_text.strip().lower()
+            )
         )
 
         result = self.db.execute(query)
@@ -61,7 +66,11 @@ class OCRMemoryRepository:
         )
 
         for key, value in update_data.items():
-            setattr(memory, key, value)
+            setattr(
+                memory,
+                key,
+                value,
+            )
 
         self.db.flush()
         self.db.refresh(memory)

@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.models.bill import Bill
 from app.repositories.bill_repository import BillRepository
 from app.schemas.bill import (
-    BillCreate,
     BillUpdate,
 )
 
@@ -13,14 +12,8 @@ from app.schemas.bill import (
 class BillService:
 
     def __init__(self, db: Session):
+        self.db = db
         self.repository = BillRepository(db)
-
-    def create_bill(
-        self,
-        bill_data: BillCreate,
-    ) -> Bill:
-
-        return self.repository.create(bill_data)
 
     def get_all_bills(self) -> List[Bill]:
 
@@ -48,17 +41,37 @@ class BillService:
         bill_data: BillUpdate,
     ) -> Optional[Bill]:
 
-        return self.repository.update(
-            bill_id,
-            bill_data,
-        )
+        try:
+            bill = self.repository.update(
+                bill_id,
+                bill_data,
+            )
+
+            if bill is None:
+                return None
+
+            self.db.commit()
+            self.db.refresh(bill)
+            return bill
+        except Exception:
+            self.db.rollback()
+            raise
 
     def delete_bill(
         self,
         bill_id: int,
     ) -> bool:
 
-        return self.repository.delete(bill_id)
+        try:
+            deleted = self.repository.delete(bill_id)
+
+            if deleted:
+                self.db.commit()
+
+            return deleted
+        except Exception:
+            self.db.rollback()
+            raise
 
     def get_bill_pdf_path(
     self,

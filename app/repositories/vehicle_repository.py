@@ -77,8 +77,7 @@ class VehicleRepository:
         for key, value in update_data.items():
             setattr(vehicle, key, value)
 
-        self.db.commit()
-        self.db.refresh(vehicle)
+        self.db.flush()
 
         return vehicle
 
@@ -93,6 +92,6 @@ class VehicleRepository:
             return False
 
         self.db.delete(vehicle)
-        self.db.commit()
+        self.db.flush()
 
         return True

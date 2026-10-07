@@ -5,6 +5,7 @@ from app.core.database import get_db
 from app.schemas.shop_settings import (
     ShopSettingsCreate,
     ShopSettingsResponse,
+    ShopSettingsUpdate,
 )
 from app.services.shop_settings_service import (
     ShopSettingsService,
@@ -43,12 +44,12 @@ def get_shop_settings(
     return service.get_shop_settings()
 
 
-@router.put(
+@router.patch(
     "",
     response_model=ShopSettingsResponse,
 )
 def update_shop_settings(
-    shop_data: ShopSettingsCreate,
+    shop_data: ShopSettingsUpdate,
     db: Session = Depends(get_db),
 ):
 

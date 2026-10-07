@@ -1,17 +1,17 @@
 from decimal import Decimal
-from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
 
 
 class ProductBase(BaseModel):
+
     product_name: str
-    hsn_code: Optional[str] = None
-    brand: Optional[str] = None
-    group_name: Optional[str] = None
-    unit: Optional[str] = None
-    purchase_price: Optional[float] = None
-    selling_price: float
+    hsn_code: str | None = None
+    brand: str | None = None
+    group_name: str | None = None
+    unit: str | None = None
+    purchase_price: Decimal | None = None
+    selling_price: Decimal
     is_active: bool = True
 
 
@@ -20,16 +20,19 @@ class ProductCreate(ProductBase):
 
 
 class ProductUpdate(BaseModel):
-    product_name: Optional[str] = None
-    brand: Optional[str] = None
-    group_name: Optional[str] = None
-    unit: Optional[str] = None
-    purchase_price: Optional[Decimal] = None
-    selling_price: Optional[Decimal] = None
-    is_active: Optional[bool] = None
+
+    product_name: str | None = None
+    hsn_code: str | None = None
+    brand: str | None = None
+    group_name: str | None = None
+    unit: str | None = None
+    purchase_price: Decimal | None = None
+    selling_price: Decimal | None = None
+    is_active: bool | None = None
 
 
 class ProductResponse(ProductBase):
+
     id: int
 
     model_config = ConfigDict(

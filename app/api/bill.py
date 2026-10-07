@@ -7,7 +7,6 @@ from fastapi.responses import FileResponse
 from app.core.database import get_db
 
 from app.schemas.bill import (
-    BillCreate,
     BillResponse,
     BillUpdate,
 )
@@ -33,18 +32,6 @@ def create_bill(
 ):
     service = BillCreationService(db)
     return service.create_bill(request)
-
-
-@router.post(
-    "/",
-    response_model=BillResponse,
-)
-def create_bill_direct(
-    bill: BillCreate,
-    db: Session = Depends(get_db),
-):
-    service = BillService(db)
-    return service.create_bill(bill)
 
 
 @router.get(

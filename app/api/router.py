@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.health import router as health_router
 from app.api.shop_settings import router as shop_settings_router
 from app.api.product import router as product_router
 from app.api.customer import router as customer_router
@@ -13,6 +14,7 @@ from app.api.bill_calculation import router as bill_calculation_router
 
 router = APIRouter()
 
+router.include_router(health_router)
 router.include_router(shop_settings_router)
 router.include_router(product_router)
 router.include_router(customer_router)

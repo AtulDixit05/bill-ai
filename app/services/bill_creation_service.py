@@ -1,9 +1,13 @@
+from pathlib import Path
+
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.repositories.customer_repository import CustomerRepository
 from app.repositories.vehicle_repository import VehicleRepository
 from app.repositories.bill_repository import BillRepository
 from app.repositories.bill_item_repository import BillItemRepository
+from app.repositories.product_repository import ProductRepository
 
 from app.schemas.create_bill import (
     CreateBillRequest,
@@ -40,6 +44,7 @@ class BillCreationService:
         self.vehicle_repository = VehicleRepository(db)
         self.bill_repository = BillRepository(db)
         self.bill_item_repository = BillItemRepository(db)
+        self.product_repository = ProductRepository(db)
         self.pdf_service = PDFService(db)
         self.bill_calculation_service = BillCalculationService()
 
@@ -143,10 +148,21 @@ class BillCreationService:
             )
         )
 
-    def create_bill(
+    def create_bill_records(
         self,
         request: CreateBillRequest,
     ) -> Bill:
+
+        for item in request.items:
+            product = self.product_repository.get_product_by_id(
+                item.product_id
+            )
+
+            if product is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Product with id {item.product_id} not found.",
+                )
 
         bill_number = self._generate_bill_number()
 
@@ -215,16 +231,44 @@ class BillCreationService:
             bill_items
         )
 
-        self.db.commit()
-
-        pdf_path = self.pdf_service.generate_pdf(
-            bill.id
-        )
-
-        bill.pdf_path = pdf_path
-
-        self.db.commit()
-
-        self.db.refresh(bill)
-
         return bill
+
+    def generate_pdf_for_bill(
+        self,
+        bill: Bill,
+    ) -> str:
+
+        pdf_path = self.pdf_service.generate_pdf(bill.id)
+        bill.pdf_path = pdf_path
+        self.db.flush()
+
+        return pdf_path
+
+    def remove_generated_pdf(
+        self,
+        pdf_path: str | None,
+    ) -> None:
+
+        if pdf_path:
+            Path(pdf_path).unlink(missing_ok=True)
+
+    def create_bill(
+        self,
+        request: CreateBillRequest,
+    ) -> Bill:
+
+        generated_pdf_path = None
+
+        try:
+            bill = self.create_bill_records(request)
+            generated_pdf_path = self.generate_pdf_for_bill(bill)
+
+            self.db.commit()
+            self.db.refresh(bill)
+
+            return bill
+        except Exception:
+            self.db.rollback()
+            self.remove_generated_pdf(generated_pdf_path)
+            raise
+

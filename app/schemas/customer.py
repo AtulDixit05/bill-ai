@@ -13,12 +13,8 @@ class CustomerCreate(CustomerBase):
     pass
 
 
-class CustomerUpdate(BaseModel):
-
-    name: str | None = None
-    mobile_number: str | None = None
-    address: str | None = None
-    gst_number: str | None = None
+class CustomerUpdate(CustomerBase):
+    pass
 
 
 class CustomerResponse(CustomerBase):

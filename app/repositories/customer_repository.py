@@ -102,8 +102,7 @@ class CustomerRepository:
         for key, value in update_data.items():
             setattr(customer, key, value)
 
-        self.db.commit()
-        self.db.refresh(customer)
+        self.db.flush()
 
         return customer
 
@@ -118,6 +117,6 @@ class CustomerRepository:
             return False
 
         self.db.delete(customer)
-        self.db.commit()
+        self.db.flush()
 
         return True

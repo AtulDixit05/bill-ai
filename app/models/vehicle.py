@@ -28,7 +28,6 @@ class Vehicle(BaseModel):
     )
 
     customer: Mapped["Customer"] = relationship(
-        "Customer",
         back_populates="vehicles",
     )
 

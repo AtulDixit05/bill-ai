@@ -48,6 +48,8 @@ class BillReviewService:
         request: CreateBillFromReviewRequest,
     ) -> Bill:
 
+        generated_pdf_path = None
+
         try:
 
             bill_items = []
@@ -90,7 +92,7 @@ class BillReviewService:
                 items=bill_items,
             )
 
-            bill = self.bill_creation_service.create_bill(
+            bill = self.bill_creation_service.create_bill_records(
                 create_bill_request
             )
 
@@ -117,6 +119,12 @@ class BillReviewService:
                     )
                 )
 
+            generated_pdf_path = (
+                self.bill_creation_service.generate_pdf_for_bill(
+                    bill
+                )
+            )
+
             self.db.commit()
 
             self.db.refresh(
@@ -128,5 +136,8 @@ class BillReviewService:
         except Exception:
 
             self.db.rollback()
+            self.bill_creation_service.remove_generated_pdf(
+                generated_pdf_path
+            )
 
             raise

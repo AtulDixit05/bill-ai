@@ -13,6 +13,7 @@ from app.schemas.customer import (
 class CustomerService:
 
     def __init__(self, db: Session):
+        self.db = db
         self.repository = CustomerRepository(db)
 
     def create_customer(
@@ -20,7 +21,14 @@ class CustomerService:
         customer_data: CustomerCreate,
     ) -> Customer:
 
-        return self.repository.create_customer(customer_data)
+        try:
+            customer = self.repository.create_customer(customer_data)
+            self.db.commit()
+            self.db.refresh(customer)
+            return customer
+        except Exception:
+            self.db.rollback()
+            raise
 
     def get_all_customers(self) -> List[Customer]:
 
@@ -48,14 +56,34 @@ class CustomerService:
         customer_data: CustomerUpdate,
     ) -> Optional[Customer]:
 
-        return self.repository.update_customer(
-            customer_id,
-            customer_data,
-        )
+        try:
+            customer = self.repository.update_customer(
+                customer_id,
+                customer_data,
+            )
+
+            if customer is None:
+                return None
+
+            self.db.commit()
+            self.db.refresh(customer)
+            return customer
+        except Exception:
+            self.db.rollback()
+            raise
 
     def delete_customer(
         self,
         customer_id: int,
     ) -> bool:
 
-        return self.repository.delete_customer(customer_id)
+        try:
+            deleted = self.repository.delete_customer(customer_id)
+
+            if deleted:
+                self.db.commit()
+
+            return deleted
+        except Exception:
+            self.db.rollback()
+            raise

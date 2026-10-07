@@ -6,12 +6,14 @@ from app.repositories.shop_settings_repository import (
 )
 from app.schemas.shop_settings import (
     ShopSettingsCreate,
+    ShopSettingsUpdate,
 )
 
 
 class ShopSettingsService:
 
     def __init__(self, db: Session):
+        self.db = db
         self.repository = ShopSettingsRepository(db)
 
     def create_shop_settings(
@@ -27,7 +29,14 @@ class ShopSettingsService:
                 detail="Shop settings already exist.",
             )
 
-        return self.repository.create(shop_data)
+        try:
+            shop = self.repository.create(shop_data)
+            self.db.commit()
+            self.db.refresh(shop)
+            return shop
+        except Exception:
+            self.db.rollback()
+            raise
 
     def get_shop_settings(self):
 
@@ -43,7 +52,7 @@ class ShopSettingsService:
 
     def update_shop_settings(
         self,
-        shop_data: ShopSettingsCreate,
+        shop_data: ShopSettingsUpdate,
     ):
 
         shop = self.repository.get_shop_settings()
@@ -54,7 +63,14 @@ class ShopSettingsService:
                 detail="Shop settings not found.",
             )
 
-        return self.repository.update_shop_settings(
-            shop,
-            shop_data,
-        )
+        try:
+            updated_shop = self.repository.update_shop_settings(
+                shop,
+                shop_data,
+            )
+            self.db.commit()
+            self.db.refresh(updated_shop)
+            return updated_shop
+        except Exception:
+            self.db.rollback()
+            raise

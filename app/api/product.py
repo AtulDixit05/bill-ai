@@ -87,7 +87,7 @@ def get_product_by_id(
     return product
 
 
-@router.put(
+@router.patch(
     "/{product_id}",
     response_model=ProductResponse,
 )

@@ -13,6 +13,7 @@ from app.schemas.vehicle import (
 class VehicleService:
 
     def __init__(self, db: Session):
+        self.db = db
         self.repository = VehicleRepository(db)
 
     def create_vehicle(
@@ -20,7 +21,14 @@ class VehicleService:
         vehicle_data: VehicleCreate,
     ) -> Vehicle:
 
-        return self.repository.create_vehicle(vehicle_data)
+        try:
+            vehicle = self.repository.create_vehicle(vehicle_data)
+            self.db.commit()
+            self.db.refresh(vehicle)
+            return vehicle
+        except Exception:
+            self.db.rollback()
+            raise
 
     def get_all_vehicles(self) -> List[Vehicle]:
 
@@ -48,16 +56,34 @@ class VehicleService:
         vehicle_data: VehicleUpdate,
     ) -> Optional[Vehicle]:
 
-        return self.repository.update_vehicle(
-            vehicle_id,
-            vehicle_data,
-        )
+        try:
+            vehicle = self.repository.update_vehicle(
+                vehicle_id,
+                vehicle_data,
+            )
+
+            if vehicle is None:
+                return None
+
+            self.db.commit()
+            self.db.refresh(vehicle)
+            return vehicle
+        except Exception:
+            self.db.rollback()
+            raise
 
     def delete_vehicle(
         self,
         vehicle_id: int,
     ) -> bool:
 
-        return self.repository.delete_vehicle(
-            vehicle_id
-        )
+        try:
+            deleted = self.repository.delete_vehicle(vehicle_id)
+
+            if deleted:
+                self.db.commit()
+
+            return deleted
+        except Exception:
+            self.db.rollback()
+            raise

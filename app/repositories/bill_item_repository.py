@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.bill_item import BillItem
@@ -30,9 +31,6 @@ class BillItemRepository:
         self.db.add_all(bill_items)
         self.db.flush()
 
-        for item in bill_items:
-            self.db.refresh(item)
-
         return bill_items
 
     def get_by_bill(
@@ -40,11 +38,14 @@ class BillItemRepository:
         bill_id: int,
     ) -> list[BillItem]:
 
-        return (
-            self.db.query(BillItem)
-            .filter(BillItem.bill_id == bill_id)
-            .all()
+        query = (
+            select(BillItem)
+            .where(BillItem.bill_id == bill_id)
         )
+
+        result = self.db.execute(query)
+
+        return result.scalars().all()
 
     def update(
         self,
@@ -52,21 +53,30 @@ class BillItemRepository:
         bill_item: BillItemUpdate,
     ) -> BillItem | None:
 
-        db_bill_item = (
-            self.db.query(BillItem)
-            .filter(BillItem.id == bill_item_id)
-            .first()
+        query = (
+            select(BillItem)
+            .where(BillItem.id == bill_item_id)
         )
+
+        result = self.db.execute(query)
+
+        db_bill_item = result.scalar_one_or_none()
 
         if not db_bill_item:
             return None
 
-        update_data = bill_item.model_dump(exclude_unset=True)
+        update_data = bill_item.model_dump(
+            exclude_unset=True
+        )
 
         for key, value in update_data.items():
-            setattr(db_bill_item, key, value)
+            setattr(
+                db_bill_item,
+                key,
+                value,
+            )
 
-        self.db.commit()
+        self.db.flush()
         self.db.refresh(db_bill_item)
 
         return db_bill_item
@@ -84,7 +94,7 @@ class BillItemRepository:
         for item in bill_items:
             self.db.delete(item)
 
-        self.db.commit()
+        self.db.flush()
 
         return True
 
@@ -93,16 +103,19 @@ class BillItemRepository:
         bill_item_id: int,
     ) -> bool:
 
-        db_bill_item = (
-            self.db.query(BillItem)
-            .filter(BillItem.id == bill_item_id)
-            .first()
+        query = (
+            select(BillItem)
+            .where(BillItem.id == bill_item_id)
         )
+
+        result = self.db.execute(query)
+
+        db_bill_item = result.scalar_one_or_none()
 
         if not db_bill_item:
             return False
 
         self.db.delete(db_bill_item)
-        self.db.commit()
+        self.db.flush()
 
         return True
