@@ -11,11 +11,11 @@ load_dotenv()
 class AnthropicService:
 
     def __init__(self):
-        self.client = anthropic.Anthropic(
+        self.client = anthropic.AsyncAnthropic(
             api_key=os.getenv("ANTHROPIC_API_KEY")
         )
 
-    def extract_bill(
+    async def extract_bill(
         self,
         image_path: str,
     ) -> dict:
@@ -25,7 +25,7 @@ class AnthropicService:
                 image_file.read()
             ).decode("utf-8")
 
-        message = self.client.messages.create(
+        message = await self.client.messages.create(
             model="claude-sonnet-4-6",
             max_tokens=4096,
             # temperature=0,

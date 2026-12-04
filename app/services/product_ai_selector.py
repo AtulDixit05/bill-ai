@@ -11,11 +11,11 @@ class ProductAISelector:
 
     def __init__(self):
 
-        self.client = anthropic.Anthropic(
+        self.client = anthropic.AsyncAnthropic(
             api_key=os.getenv("ANTHROPIC_API_KEY")
         )
 
-    def choose_product(
+    async def choose_product(
         self,
         ocr_product_name: str,
         quantity,
@@ -152,7 +152,7 @@ If NOT matched:
 }}
 """
 
-        message = self.client.messages.create(
+        message = await self.client.messages.create(
             model="claude-sonnet-4-5",
             max_tokens=500,
             messages=[

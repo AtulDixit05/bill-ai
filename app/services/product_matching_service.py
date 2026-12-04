@@ -53,7 +53,7 @@ class ProductMatchingService:
             + token_set * 0.30
         )
 
-    def match_product(
+    async def match_product(
         self,
         extracted_product_name: str,
         quantity,
@@ -127,7 +127,7 @@ class ProductMatchingService:
         # AI Selection
         # --------------------------------------------------
 
-        ai_result = self.ai_selector.choose_product(
+        ai_result = await self.ai_selector.choose_product(
             extracted_product_name,
             quantity,
             unit_price,

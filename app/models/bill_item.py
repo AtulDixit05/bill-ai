@@ -3,7 +3,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, Numeric
+from sqlalchemy import ForeignKey, Numeric , String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base_model import BaseModel
@@ -53,6 +53,11 @@ class BillItem(BaseModel):
 
     bill: Mapped["Bill"] = relationship(
         back_populates="bill_items",
+    )
+
+    hsn_code: Mapped[str | None] = mapped_column(
+        String(30),
+        nullable=True,
     )
 
     product: Mapped["Product"] = relationship(

@@ -42,7 +42,7 @@ async def extract_bill(
 
     service = BillOCRService(db)
 
-    result = service.process_bill(
+    result = await service.process_bill(
         str(image_path)
     )
 

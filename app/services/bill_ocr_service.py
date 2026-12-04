@@ -37,12 +37,12 @@ class BillOCRService:
             BillCalculationService()
         )
 
-    def process_bill(
+    async def process_bill(
         self,
         image_path: str,
     ) -> dict:
 
-        extracted_bill = self.ocr_service.extract_bill(
+        extracted_bill = await self.ocr_service.extract_bill(
             image_path
         )
 
@@ -52,13 +52,11 @@ class BillOCRService:
 
         for item in extracted_bill["items"]:
 
-            matching = (
-                self.product_matching_service.match_product(
+            matching = await self.product_matching_service.match_product(
                     extracted_product_name=item["product_name"],
                     quantity=item["quantity"],
                     unit_price=item["unit_price"],
                 )
-            )
 
             discount_percentage = Decimal("0")
 
